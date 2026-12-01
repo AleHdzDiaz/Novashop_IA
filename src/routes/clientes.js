@@ -63,15 +63,24 @@ router.get(
         p.nombre_plan,
         p.tipo_cobro AS plan_tipo_cobro,
         p.precio_base AS plan_precio_base,
-        COUNT(DISTINCT CASE WHEN v.estado_pago <> 'Cancelado' THEN v.venta_id END) AS total_ventas_count,
-        COALESCE(SUM(CASE WHEN v.estado_pago <> 'Cancelado' THEN v.monto_total ELSE 0 END), 0) AS total_facturado,
-        COALESCE(SUM(CASE WHEN v.estado_pago <> 'Cancelado' THEN v.anticipo_pagado ELSE 0 END), 0) AS total_pagado,
-        COALESCE(SUM(CASE WHEN v.estado_pago <> 'Cancelado' THEN v.saldo_pendiente ELSE 0 END), 0) AS saldo_pendiente
+        COALESCE(vs.total_ventas_count, 0) AS total_ventas_count,
+        COALESCE(vs.total_facturado, 0) AS total_facturado,
+        COALESCE(vs.total_pagado, 0) AS total_pagado,
+        COALESCE(vs.saldo_pendiente, 0) AS saldo_pendiente
       FROM clientes c
       LEFT JOIN planes_servicios p ON c.plan_id = p.plan_id
-      LEFT JOIN ventas v ON c.cliente_id = v.cliente_id
+      LEFT JOIN (
+        SELECT
+          cliente_id,
+          COUNT(*) AS total_ventas_count,
+          SUM(monto_total) AS total_facturado,
+          SUM(anticipo_pagado) AS total_pagado,
+          SUM(saldo_pendiente) AS saldo_pendiente
+        FROM ventas
+        WHERE estado_pago <> 'Cancelado'
+        GROUP BY cliente_id
+      ) vs ON c.cliente_id = vs.cliente_id
       ${whereSql}
-      GROUP BY c.cliente_id
       ORDER BY c.estatus_cliente = 'Activo' DESC, c.cliente_id ASC
       `,
       params

@@ -6,10 +6,11 @@ function buildConnectionConfig(options = {}) {
   const rawUrl = process.env.MYSQL_URL || process.env.DATABASE_URL;
   const forceSsl =
     process.env.MYSQL_SSL === 'true' ||
-    (rawUrl && /ssl-mode=(REQUIRED|VERIFY_CA|VERIFY_IDENTITY)/i.test(rawUrl));
+    (rawUrl && (/ssl-mode=(REQUIRED|VERIFY_CA|VERIFY_IDENTITY)/i.test(rawUrl) || /[?&]ssl=/i.test(rawUrl)));
 
   const sslConfig = forceSsl
     ? {
+        minVersion: 'TLSv1.2',
         rejectUnauthorized: process.env.MYSQL_SSL_REJECT_UNAUTHORIZED === 'true',
       }
     : undefined;

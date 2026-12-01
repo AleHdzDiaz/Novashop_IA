@@ -47,15 +47,19 @@ Esta guía te permite levantar **MySQL en la nube** y la **App Web con URL públ
 
 ### Paso 2: Crear la Base de Datos MySQL en la Nube
 
-#### Opción A (Recomendada - Gratuita): **Aiven for MySQL**
-1. Entra a [aiven.io](https://aiven.io) y crea una cuenta gratuita.
-2. Haz clic en **Create Service** -> selecciona **MySQL**.
-3. Elige el plan **Free** (región cercana, p. ej. US East o Virginia) y dale un nombre (`novashop-mysql`).
-4. Cuando el servicio muestre estado **Running**, copia la **Service URI** (tendrá un formato parecido a):
-   `mysql://avnadmin:PASSWORD@mysql-xxxx.aivencloud.com:24055/defaultdb?ssl-mode=REQUIRED`
-5. *(Opcional)* Si quieres revisar las tablas visualmente desde la nube, puedes usar herramientas web como **Aiven Console** o **DbGate / Adminer**. **No necesitas cargar el SQL manualmente**: la app incluye `AUTO_INIT_DB=true` que crea automáticamente las 7 tablas y los datos semilla (incluido Club Jaguares Huejotzingo) la primera vez que arranca.
+#### Opción A (Gratuita permanente, sin tarjeta): **TiDB Cloud Starter (100% compatible con MySQL)**
+1. Entra a [tidbcloud.com](https://tidbcloud.com) y crea una cuenta gratuita.
+2. Haz clic en **Create Cluster** -> elige el plan **Starter (Free)** (`$0/mes`) en la región más cercana.
+3. Una vez creado, haz clic en **Connect**, genera la contraseña y copia la cadena `MYSQL_URL` (puerto `4000`, con SSL habilitado).
+4. **No necesitas cargar el SQL manualmente**: al iniciar en Render con `AUTO_INIT_DB=true` y `MYSQL_SSL=true`, la app crea automáticamente las 7 tablas y los datos semilla (incluido Club Jaguares Huejotzingo).
 
-#### Opción B (Alternativa todo-en-uno): **Railway**
+#### Opción B (Con créditos de prueba gratis): **Aiven for MySQL**
+1. Entra a [aiven.io](https://aiven.io) -> **Create Service** -> selecciona **MySQL**.
+2. Elige el plan **Developer ($5 con Use trial credits)** y región **North America**, y haz clic en **Create service**. *(Nota: Aiven ya no tiene MySQL gratuito permanente; funciona con los créditos de prueba iniciales).*
+3. Cuando el servicio muestre estado **Running**, copia la **Service URI**:
+   `mysql://avnadmin:PASSWORD@mysql-xxxx.aivencloud.com:24055/defaultdb?ssl-mode=REQUIRED`
+
+#### Opción C (Alternativa todo-en-uno): **Railway**
 1. Entra a [railway.app](https://railway.app) e inicia sesión con GitHub.
 2. Haz clic en **New Project -> Database -> Add MySQL**.
 3. En la pestaña **Variables** del servicio MySQL copia `MYSQL_URL`.

@@ -45,11 +45,15 @@ router.get(
       `
       SELECT
         p.*,
-        COALESCE(SUM(CASE WHEN cp.estatus_pago <> 'Cancelado' THEN cp.monto ELSE 0 END), 0) AS total_gastado
+        COALESCE(cp.total_gastado, 0) AS total_gastado
       FROM proveedores p
-      LEFT JOIN compras_proveedores cp ON p.proveedor_id = cp.proveedor_id
+      LEFT JOIN (
+        SELECT proveedor_id, SUM(monto) AS total_gastado
+        FROM compras_proveedores
+        WHERE estatus_pago <> 'Cancelado'
+        GROUP BY proveedor_id
+      ) cp ON p.proveedor_id = cp.proveedor_id
       ${whereSql}
-      GROUP BY p.proveedor_id
       ORDER BY p.estatus = 'Activo' DESC, p.proveedor_id DESC
       `,
       params
