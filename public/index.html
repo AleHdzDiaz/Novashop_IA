@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaShop IA · Panel Cloud de Administración</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar / Navegación -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">N</div>
+        <div>
+          <h1>NovaShop <span>IA</span></h1>
+          <p>Cloud Agency OS</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Secciones principales">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">◈</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="clientes">
+          <span class="nav-icon">◎</span>
+          <span>Clientes</span>
+        </button>
+        <button class="nav-item" data-view="ventas">
+          <span class="nav-icon">◆</span>
+          <span>Ventas</span>
+        </button>
+        <button class="nav-item" data-view="proveedores">
+          <span class="nav-icon">▣</span>
+          <span>Proveedores</span>
+        </button>
+        <button class="nav-item" data-view="planes">
+          <span class="nav-icon">❖</span>
+          <span>Planes y Gastos</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="cloud-status" id="cloud-status">
+          <span class="status-dot"></span>
+          <span id="cloud-status-text">Conectando a MySQL Cloud...</span>
+        </div>
+        <p class="cloud-hint">Acceso web 100% en la nube</p>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú">☰</button>
+          <div>
+            <h2 id="view-title">Dashboard General</h2>
+            <p id="view-subtitle">Resumen operativo de NovaShop IA en tiempo real</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="btn-refresh">↻ Actualizar</button>
+          <button class="btn btn-primary" id="btn-quick-sale">+ Nueva Venta</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VISTA: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="kpi-grid" id="dashboard-kpis"></div>
+
+          <div class="featured-card" id="dashboard-jaguares-card">
+            <!-- Renderizado dinámico de Club Jaguares Huejotzingo -->
+          </div>
+
+          <div class="dashboard-split">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Cobrado vs. Pendiente</h3>
+                <span class="badge badge-info" id="collection-rate-badge">0% cobrado</span>
+              </div>
+              <div class="collection-bar-wrap">
+                <div class="collection-bar">
+                  <div class="collection-bar-fill" id="collection-bar-fill" style="width: 0%"></div>
+                </div>
+                <div class="collection-legend" id="collection-legend"></div>
+              </div>
+
+              <h4 class="subpanel-title">Últimas Ventas Registradas</h4>
+              <div class="table-responsive">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>Cliente</th>
+                      <th>Concepto</th>
+                      <th>Total</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-recent-sales"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Próximos Vencimientos</h3>
+                <span class="badge badge-neutral">Suscripciones</span>
+              </div>
+              <div id="dashboard-renewals" class="renewals-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA: CLIENTES -->
+        <section class="view" id="view-clientes">
+          <div class="toolbar">
+            <div class="filters-row">
+              <input type="search" id="filter-clientes-search" class="input" placeholder="Buscar negocio, propietario, giro o ciudad..." />
+              <select id="filter-clientes-estatus" class="select">
+                <option value="">Todos los estatus</option>
+                <option value="Activo">Activo</option>
+                <option value="Prospecto">Prospecto</option>
+                <option value="Pausado">Pausado</option>
+                <option value="Finalizado">Finalizado</option>
+              </select>
+              <select id="filter-clientes-proyecto" class="select">
+                <option value="">Todo estado de proyecto</option>
+                <option value="En levantamiento">En levantamiento</option>
+                <option value="En desarrollo/IA">En desarrollo/IA</option>
+                <option value="Publicado">Publicado</option>
+                <option value="En mantenimiento">En mantenimiento</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btn-new-cliente">+ Nuevo Cliente</button>
+          </div>
+
+          <div class="panel">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Negocio / Contacto</th>
+                    <th>Plan &amp; Modalidad</th>
+                    <th>Proyecto Digital</th>
+                    <th>Facturado / Saldo</th>
+                    <th>Estatus</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="clientes-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA: DETALLE COMPLETO DE CLIENTE -->
+        <section class="view" id="view-cliente-detalle">
+          <div class="toolbar">
+            <button class="btn btn-secondary" id="btn-back-clientes">← Volver a Clientes</button>
+            <div class="toolbar-actions" id="cliente-detalle-actions"></div>
+          </div>
+          <div id="cliente-detalle-content"></div>
+        </section>
+
+        <!-- VISTA: VENTAS -->
+        <section class="view" id="view-ventas">
+          <div class="featured-card compact-featured" id="ventas-jaguares-banner"></div>
+
+          <div class="toolbar">
+            <div class="filters-row">
+              <input type="search" id="filter-ventas-search" class="input" placeholder="Buscar concepto, alcance o cliente..." />
+              <select id="filter-ventas-estado" class="select">
+                <option value="">Todos los estados de pago</option>
+                <option value="Pagado">Pagado</option>
+                <option value="Parcial/Anticipo">Parcial/Anticipo</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+              <select id="filter-ventas-cliente" class="select">
+                <option value="">Todos los clientes</option>
+              </select>
+              <select id="filter-ventas-tipo" class="select">
+                <option value="">Todos los tipos</option>
+                <option value="Proyecto inicial">Proyecto inicial</option>
+                <option value="Mensualidad/Mantenimiento">Mensualidad/Mantenimiento</option>
+                <option value="Servicio adicional">Servicio adicional</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btn-new-venta">+ Registrar Venta</button>
+          </div>
+
+          <div class="panel">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID / Fecha</th>
+                    <th>Cliente</th>
+                    <th>Concepto / Componentes</th>
+                    <th>Tipo &amp; Método</th>
+                    <th>Monto / Cobrado / Saldo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="ventas-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA: PROVEEDORES -->
+        <section class="view" id="view-proveedores">
+          <div class="toolbar">
+            <div class="filters-row">
+              <input type="search" id="filter-proveedores-search" class="input" placeholder="Buscar empresa, contacto, email o notas..." />
+              <select id="filter-proveedores-categoria" class="select">
+                <option value="">Todas las categorías</option>
+                <option value="Hosting/Dominios">Hosting/Dominios</option>
+                <option value="Herramientas IA">Herramientas IA</option>
+                <option value="Publicidad/Marketing">Publicidad/Marketing</option>
+                <option value="Pasarelas de Pago">Pasarelas de Pago</option>
+                <option value="Diseño/Desarrollo">Diseño/Desarrollo</option>
+                <option value="Insumos">Insumos</option>
+              </select>
+              <select id="filter-proveedores-estatus" class="select">
+                <option value="">Todos los estatus</option>
+                <option value="Activo">Activo</option>
+                <option value="En evaluación">En evaluación</option>
+                <option value="Inactivo">Inactivo</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btn-new-proveedor">+ Nuevo Proveedor</button>
+          </div>
+
+          <div class="panel">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Empresa / Contacto</th>
+                    <th>Categoría</th>
+                    <th>Condiciones &amp; Ref.</th>
+                    <th>Gasto Acumulado</th>
+                    <th>Estatus</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="proveedores-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA: PLANES Y GASTOS OPERATIVOS -->
+        <section class="view" id="view-planes">
+          <div class="dashboard-split">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Catálogo de Planes y Servicios</h3>
+                <button class="btn btn-primary btn-sm" id="btn-new-plan">+ Nuevo Plan</button>
+              </div>
+              <div id="planes-grid" class="cards-stack"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Gastos / Pagos a Proveedores</h3>
+                <button class="btn btn-primary btn-sm" id="btn-new-compra">+ Registrar Gasto</button>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>Fecha / Concepto</th>
+                      <th>Proveedor / Cliente</th>
+                      <th>Monto</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="compras-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL REUTILIZABLE -->
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="btn-icon" id="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

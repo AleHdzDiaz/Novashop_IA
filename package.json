@@ -1,0 +1,22 @@
+{
+  "name": "novashop-ia-cloud",
+  "version": "1.0.0",
+  "description": "Sistema Cloud de Administración para NovaShop IA (Proveedores, Clientes, Proyectos, Planes y Ventas) con MySQL y API REST",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node src/scripts/initDb.js",
+    "test:smoke": "node src/scripts/smokeTest.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "mysql2": "^3.11.5"
+  }
+}
