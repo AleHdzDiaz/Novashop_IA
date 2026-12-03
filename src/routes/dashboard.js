@@ -38,6 +38,32 @@ router.get(
       FROM compras_proveedores
     `);
 
+    const [employeeMetrics] = await query(`
+      SELECT
+        COUNT(CASE WHEN estatus = 'Activo' THEN 1 END) AS empleados_activos,
+        COALESCE(SUM(CASE WHEN estatus = 'Activo' THEN salario_mensual ELSE 0 END), 0) AS nomina_mensual
+      FROM empleados
+    `);
+
+    const [catalogMetrics] = await query(`
+      SELECT COUNT(CASE WHEN activo = 1 THEN 1 END) AS servicios_activos
+      FROM servicios_productos
+    `);
+
+    const [marketingMetrics] = await query(`
+      SELECT
+        COUNT(CASE WHEN estatus = 'Activa' THEN 1 END) AS campanas_activas,
+        COALESCE(SUM(leads_generados), 0) AS leads_totales
+      FROM campanas_marketing
+    `);
+
+    const [financeMetrics] = await query(`
+      SELECT
+        COALESCE(SUM(CASE WHEN tipo = 'Ingreso' AND estatus = 'Confirmado' THEN monto ELSE 0 END), 0) AS otros_ingresos,
+        COALESCE(SUM(CASE WHEN tipo = 'Egreso' AND estatus = 'Confirmado' THEN monto ELSE 0 END), 0) AS otros_egresos
+      FROM movimientos_financieros
+    `);
+
     const ventasPorEstado = await query(`
       SELECT
         estado_pago,
@@ -109,6 +135,8 @@ router.get(
 
     const totalCobrado = Number(salesMetrics.total_cobrado || 0);
     const totalGastos = Number(expenseMetrics.total_gastos_proveedores || 0);
+    const otrosIngresos = Number(financeMetrics.otros_ingresos || 0);
+    const otrosEgresos = Number(financeMetrics.otros_egresos || 0);
 
     res.json({
       ok: true,
@@ -116,8 +144,12 @@ router.get(
         ...salesMetrics,
         ...clientMetrics,
         ...providerMetrics,
+        ...employeeMetrics,
+        ...catalogMetrics,
+        ...marketingMetrics,
         total_gastos_proveedores: totalGastos,
         margen_operativo: Math.round((totalCobrado - totalGastos) * 100) / 100,
+        flujo_neto_global: Math.round((totalCobrado + otrosIngresos - totalGastos - otrosEgresos) * 100) / 100,
       },
       ventas_por_estado: ventasPorEstado,
       proximos_vencimientos: proximosVencimientos,

@@ -31,13 +31,25 @@
           <span class="nav-icon">◆</span>
           <span>Ventas</span>
         </button>
+        <button class="nav-item" data-view="servicios">
+          <span class="nav-icon">❖</span>
+          <span>Servicios / Productos</span>
+        </button>
         <button class="nav-item" data-view="proveedores">
           <span class="nav-icon">▣</span>
           <span>Proveedores</span>
         </button>
-        <button class="nav-item" data-view="planes">
-          <span class="nav-icon">❖</span>
-          <span>Planes y Gastos</span>
+        <button class="nav-item" data-view="empleados">
+          <span class="nav-icon">◉</span>
+          <span>Empleados</span>
+        </button>
+        <button class="nav-item" data-view="finanzas">
+          <span class="nav-icon">◇</span>
+          <span>Finanzas</span>
+        </button>
+        <button class="nav-item" data-view="marketing">
+          <span class="nav-icon">▲</span>
+          <span>Marketing</span>
         </button>
       </nav>
 
@@ -233,7 +245,10 @@
                 <option value="Inactivo">Inactivo</option>
               </select>
             </div>
-            <button class="btn btn-primary" id="btn-new-proveedor">+ Nuevo Proveedor</button>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-secondary" id="btn-new-compra-prov">+ Registrar Pago</button>
+              <button class="btn btn-primary" id="btn-new-proveedor">+ Nuevo Proveedor</button>
+            </div>
           </div>
 
           <div class="panel">
@@ -255,21 +270,152 @@
           </div>
         </section>
 
-        <!-- VISTA: PLANES Y GASTOS OPERATIVOS -->
-        <section class="view" id="view-planes">
+        <!-- VISTA: SERVICIOS Y PRODUCTOS + PLANES -->
+        <section class="view" id="view-servicios">
+          <div class="toolbar">
+            <div class="filters-row">
+              <input type="search" id="filter-servicios-search" class="input" placeholder="Buscar servicio, producto, SKU o categoría..." />
+              <select id="filter-servicios-tipo" class="select">
+                <option value="">Todos los tipos</option>
+                <option value="Servicio">Servicio</option>
+                <option value="Producto">Producto</option>
+                <option value="Paquete">Paquete</option>
+              </select>
+              <select id="filter-servicios-activo" class="select">
+                <option value="">Todos</option>
+                <option value="1">Activos</option>
+                <option value="0">Inactivos</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btn-new-servicio">+ Nuevo Servicio / Producto</button>
+          </div>
+
+          <div class="panel" style="margin-bottom:1.25rem;">
+            <div class="panel-header">
+              <h3>Catálogo de Servicios y Productos</h3>
+              <span class="badge badge-info">Precios, costos y margen</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>SKU / Nombre</th>
+                    <th>Tipo &amp; Categoría</th>
+                    <th>Modalidad</th>
+                    <th>Precio / Costo / Margen</th>
+                    <th>Entrega / Stock</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="servicios-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Planes de Suscripción y Paquetes</h3>
+              <button class="btn btn-primary btn-sm" id="btn-new-plan">+ Nuevo Plan</button>
+            </div>
+            <div id="planes-grid" class="cards-stack"></div>
+          </div>
+        </section>
+
+        <!-- VISTA: EMPLEADOS -->
+        <section class="view" id="view-empleados">
+          <div class="kpi-grid" id="empleados-kpis"></div>
+          <div class="toolbar">
+            <div class="filters-row">
+              <input type="search" id="filter-empleados-search" class="input" placeholder="Buscar nombre, puesto, habilidades o correo..." />
+              <select id="filter-empleados-depto" class="select">
+                <option value="">Todos los departamentos</option>
+                <option value="Desarrollo/Web">Desarrollo/Web</option>
+                <option value="IA & Datos">IA &amp; Datos</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Diseño">Diseño</option>
+                <option value="Ventas/Soporte">Ventas/Soporte</option>
+                <option value="Administración">Administración</option>
+              </select>
+              <select id="filter-empleados-estatus" class="select">
+                <option value="">Todos los estatus</option>
+                <option value="Activo">Activo</option>
+                <option value="Vacaciones/Permiso">Vacaciones/Permiso</option>
+                <option value="Inactivo">Inactivo</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btn-new-empleado">+ Nuevo Empleado</button>
+          </div>
+
+          <div class="panel">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Colaborador / Contacto</th>
+                    <th>Puesto &amp; Departamento</th>
+                    <th>Contrato &amp; Salario</th>
+                    <th>Asignación</th>
+                    <th>Estatus</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="empleados-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA: FINANZAS -->
+        <section class="view" id="view-finanzas">
+          <div class="kpi-grid" id="finanzas-kpis"></div>
+          <div class="toolbar">
+            <div class="filters-row">
+              <input type="search" id="filter-finanzas-search" class="input" placeholder="Buscar concepto, categoría o referencia..." />
+              <select id="filter-finanzas-tipo" class="select">
+                <option value="">Ingresos y Egresos</option>
+                <option value="Ingreso">Ingresos</option>
+                <option value="Egreso">Egresos</option>
+              </select>
+              <select id="filter-finanzas-estatus" class="select">
+                <option value="">Todos los estatus</option>
+                <option value="Confirmado">Confirmado</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-secondary" id="btn-new-compra">+ Gasto a Proveedor</button>
+              <button class="btn btn-primary" id="btn-new-movimiento">+ Registrar Movimiento</button>
+            </div>
+          </div>
+
           <div class="dashboard-split">
             <div class="panel">
               <div class="panel-header">
-                <h3>Catálogo de Planes y Servicios</h3>
-                <button class="btn btn-primary btn-sm" id="btn-new-plan">+ Nuevo Plan</button>
+                <h3>Movimientos Financieros (Ingresos / Egresos)</h3>
               </div>
-              <div id="planes-grid" class="cards-stack"></div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha / Concepto</th>
+                      <th>Tipo &amp; Categoría</th>
+                      <th>Vinculado a</th>
+                      <th>Monto</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="finanzas-tbody"></tbody>
+                </table>
+              </div>
             </div>
 
             <div class="panel">
               <div class="panel-header">
-                <h3>Gastos / Pagos a Proveedores</h3>
-                <button class="btn btn-primary btn-sm" id="btn-new-compra">+ Registrar Gasto</button>
+                <h3>Pagos a Proveedores</h3>
+                <span class="badge badge-neutral">compras_proveedores</span>
               </div>
               <div class="table-responsive">
                 <table class="data-table compact">
@@ -284,6 +430,52 @@
                   <tbody id="compras-tbody"></tbody>
                 </table>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA: MARKETING -->
+        <section class="view" id="view-marketing">
+          <div class="kpi-grid" id="marketing-kpis"></div>
+          <div class="toolbar">
+            <div class="filters-row">
+              <input type="search" id="filter-marketing-search" class="input" placeholder="Buscar campaña, objetivo o cliente..." />
+              <select id="filter-marketing-canal" class="select">
+                <option value="">Todos los canales</option>
+                <option value="Meta Ads (FB/IG)">Meta Ads (FB/IG)</option>
+                <option value="Google Ads">Google Ads</option>
+                <option value="TikTok Ads">TikTok Ads</option>
+                <option value="Email / WhatsApp">Email / WhatsApp</option>
+                <option value="SEO / Contenido">SEO / Contenido</option>
+                <option value="Otro">Otro</option>
+              </select>
+              <select id="filter-marketing-estatus" class="select">
+                <option value="">Todos los estatus</option>
+                <option value="Activa">Activa</option>
+                <option value="Planeada">Planeada</option>
+                <option value="Pausada">Pausada</option>
+                <option value="Finalizada">Finalizada</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btn-new-campana">+ Nueva Campaña</button>
+          </div>
+
+          <div class="panel">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Campaña / Cliente</th>
+                    <th>Canal &amp; Responsable</th>
+                    <th>Presupuesto vs. Gasto</th>
+                    <th>Leads / Conversiones</th>
+                    <th>Ingresos Atribuidos</th>
+                    <th>Estatus</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="marketing-tbody"></tbody>
+              </table>
             </div>
           </div>
         </section>

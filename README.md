@@ -103,3 +103,7 @@ Esta guía te permite levantar **MySQL en la nube** y la **App Web con URL públ
 - `GET /api/proveedores`, `GET /api/proveedores/:id`, `POST /api/proveedores`, `PUT /api/proveedores/:id`, `DELETE /api/proveedores/:id`
 - `GET /api/planes`, `POST /api/planes`, `PUT /api/planes/:id`
 - `GET /api/compras`, `POST /api/compras`, `DELETE /api/compras/:id`
+- `GET /api/servicios`, `POST /api/servicios`, `PUT /api/servicios/:id`, `DELETE /api/servicios/:id` — Catálogo de servicios y productos
+- `GET /api/empleados`, `POST /api/empleados`, `PUT /api/empleados/:id`, `DELETE /api/empleados/:id` — Administración de empleados y nómina
+- `GET /api/finanzas`, `POST /api/finanzas`, `PUT /api/finanzas/:id`, `DELETE /api/finanzas/:id` — Ingresos, egresos y flujo neto consolidado
+- `GET /api/marketing`, `POST /api/marketing`, `PUT /api/marketing/:id`, `DELETE /api/marketing/:id` — Campañas, leads, conversiones y ROAS

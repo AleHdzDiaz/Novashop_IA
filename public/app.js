@@ -6,6 +6,12 @@ const state = {
   proveedores: [],
   ventas: [],
   compras: [],
+  servicios: [],
+  empleados: [],
+  finanzas: [],
+  finanzasResumen: null,
+  marketing: [],
+  marketingResumen: null,
   dashboard: null,
 };
 
@@ -26,13 +32,25 @@ const VIEW_META = {
     title: 'Registro de Ventas',
     subtitle: 'Paquetes, proyectos iniciales, mensualidades y desglose de componentes',
   },
+  servicios: {
+    title: 'Servicios y Productos',
+    subtitle: 'Catálogo de servicios digitales, productos y planes de suscripción',
+  },
   proveedores: {
     title: 'Proveedores y Aliados',
-    subtitle: 'Infraestructura cloud, herramientas IA, publicidad y desarrollo',
+    subtitle: 'Infraestructura cloud, herramientas IA, publicidad y pagos a proveedores',
   },
-  planes: {
-    title: 'Planes y Gastos Operativos',
-    subtitle: 'Catálogo de paquetes NovaShop IA y control de pagos a proveedores',
+  empleados: {
+    title: 'Administración de Empleados',
+    subtitle: 'Equipo operativo, departamentos, nómina mensual y asignación de cuentas',
+  },
+  finanzas: {
+    title: 'Finanzas y Flujo de Caja',
+    subtitle: 'Ingresos, egresos, cuentas por cobrar, pagos a proveedores y utilidad neta',
+  },
+  marketing: {
+    title: 'Marketing y Campañas',
+    subtitle: 'Gestión de pauta digital, leads, conversiones y retorno por campaña',
   },
 };
 
@@ -69,21 +87,30 @@ function badgeClassForStatus(status) {
     case 'Pagado':
     case 'Publicado':
     case 'Al corriente':
+    case 'Confirmado':
+    case 'Ingreso':
       return 'badge-success';
     case 'Parcial/Anticipo':
     case 'En desarrollo/IA':
     case 'En evaluación':
     case 'En mantenimiento':
+    case 'Planeada':
+    case 'Servicio':
       return 'badge-info';
     case 'Pendiente':
     case 'Prospecto':
     case 'En levantamiento':
     case 'Pausado':
+    case 'Pausada':
+    case 'Vacaciones/Permiso':
     case 'Con saldo pendiente':
+    case 'Producto':
       return 'badge-warning';
     case 'Cancelado':
     case 'Inactivo':
     case 'Finalizado':
+    case 'Finalizada':
+    case 'Egreso':
       return 'badge-danger';
     default:
       return 'badge-neutral';
@@ -246,6 +273,16 @@ async function loadDashboard() {
       <div class="kpi-label">Proveedores &amp; Margen</div>
       <div class="kpi-value">${r.proveedores_activos} <small style="font-size:0.9rem;color:var(--text-muted);">activos</small></div>
       <div class="kpi-sub">Gastos: ${formatMoney(r.total_gastos_proveedores)} · Margen: <strong>${formatMoney(r.margen_operativo)}</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Equipo &amp; Catálogo</div>
+      <div class="kpi-value">${r.empleados_activos || 0} <small style="font-size:0.9rem;color:var(--text-muted);">colaboradores</small></div>
+      <div class="kpi-sub">Nómina: ${formatMoney(r.nomina_mensual)} · ${r.servicios_activos || 0} servicios/prod.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Marketing &amp; Finanzas</div>
+      <div class="kpi-value">${r.campanas_activas || 0} <small style="font-size:0.9rem;color:var(--text-muted);">campañas activas</small></div>
+      <div class="kpi-sub">${r.leads_totales || 0} leads · Flujo neto: <strong>${formatMoney(r.flujo_neto_global)}</strong></div>
     </div>
   `;
 
@@ -776,6 +813,7 @@ function renderProveedores() {
         <td><span class="badge ${badgeClassForStatus(p.estatus)}">${escapeHtml(p.estatus)}</span></td>
         <td>
           <div class="actions-cell">
+            <button class="btn btn-secondary btn-sm" data-action="view-proveedor" data-id="${p.proveedor_id}">Historial</button>
             <button class="btn btn-secondary btn-sm" data-action="edit-proveedor" data-id="${p.proveedor_id}">Editar</button>
             <button class="btn btn-danger btn-sm" data-action="delete-proveedor" data-id="${p.proveedor_id}">Eliminar</button>
           </div>
@@ -1444,7 +1482,805 @@ function openCompraModal() {
           await apiRequest('/api/compras', { method: 'POST', body: JSON.stringify(data) });
           showToast('Gasto registrado');
           closeModal();
-          await Promise.all([loadCompras(), loadProveedores(), loadDashboard()]);
+          await Promise.all([loadCompras(), loadProveedores(), loadFinanzas(), loadDashboard()]);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+  );
+}
+
+/* ==================== HISTORIAL PROVEEDOR ==================== */
+
+async function openProveedorHistorial(proveedorId) {
+  const res = await apiRequest(`/api/proveedores/${proveedorId}`);
+  const p = res.data;
+  const compras = p.compras || [];
+
+  openModal(
+    `Proveedor: ${p.nombre_empresa}`,
+    `
+    <div class="info-list" style="margin-bottom:1rem;">
+      <div class="info-row"><span>Contacto</span><strong>${escapeHtml(p.contacto_nombre || '—')}</strong></div>
+      <div class="info-row"><span>Categoría</span><strong>${escapeHtml(p.categoria_servicio)}</strong></div>
+      <div class="info-row"><span>Condiciones / Ref.</span><strong>${escapeHtml(p.condiciones_pago)} · ${formatMoney(p.costo_referencia)}</strong></div>
+      <div class="info-row"><span>Notas</span><span>${escapeHtml(p.notas || '—')}</span></div>
+    </div>
+    <h4 style="margin:0 0 0.6rem;">Historial de Pagos / Compras (${compras.length})</h4>
+    ${
+      compras.length === 0
+        ? '<div class="empty-state">No hay pagos registrados para este proveedor.</div>'
+        : `<div class="table-responsive">
+            <table class="data-table compact">
+              <thead><tr><th>Fecha</th><th>Concepto</th><th>Cliente</th><th>Monto</th><th>Estatus</th></tr></thead>
+              <tbody>
+                ${compras
+                  .map(
+                    (c) => `
+                  <tr>
+                    <td>${formatDate(c.fecha_gasto)}</td>
+                    <td>${escapeHtml(c.concepto_gasto)}</td>
+                    <td>${escapeHtml(c.nombre_negocio || 'Agencia')}</td>
+                    <td><strong>${formatMoney(c.monto)}</strong></td>
+                    <td><span class="badge ${badgeClassForStatus(c.estatus_pago)}">${escapeHtml(c.estatus_pago)}</span></td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>`
+    }
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-action="close-modal">Cerrar</button>
+    </div>
+  `
+  );
+}
+
+/* ==================== SERVICIOS Y PRODUCTOS ==================== */
+
+async function loadServicios() {
+  const search = document.getElementById('filter-servicios-search').value.trim();
+  const tipo = document.getElementById('filter-servicios-tipo').value;
+  const activo = document.getElementById('filter-servicios-activo').value;
+
+  const qs = new URLSearchParams();
+  if (search) qs.set('search', search);
+  if (tipo) qs.set('tipo', tipo);
+  if (activo !== '') qs.set('activo', activo);
+
+  const res = await apiRequest(`/api/servicios?${qs.toString()}`);
+  state.servicios = res.data;
+  renderServicios();
+}
+
+function renderServicios() {
+  const tbody = document.getElementById('servicios-tbody');
+  if (state.servicios.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No se encontraron servicios o productos.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = state.servicios
+    .map(
+      (s) => `
+      <tr>
+        <td>
+          <div class="cell-main">${escapeHtml(s.nombre)}</div>
+          <div class="cell-sub">${s.codigo_sku ? escapeHtml(s.codigo_sku) + ' · ' : ''}${escapeHtml(s.descripcion || '')}</div>
+        </td>
+        <td>
+          <span class="badge ${badgeClassForStatus(s.tipo)}">${escapeHtml(s.tipo)}</span>
+          <div class="cell-sub">${escapeHtml(s.categoria)}</div>
+        </td>
+        <td>${escapeHtml(s.modalidad_cobro)}</td>
+        <td>
+          <div class="cell-main">${formatMoney(s.precio_venta)}</div>
+          <div class="cell-sub">Costo: ${formatMoney(s.costo_interno)}</div>
+          <div class="cell-sub" style="color:#6ee7b7;">Margen: ${formatMoney(s.margen_estimado ?? Number(s.precio_venta) - Number(s.costo_interno))}</div>
+        </td>
+        <td>
+          <div>${Number(s.tiempo_entrega_dias || 0)} días</div>
+          <div class="cell-sub">${s.stock_disponible === null || s.stock_disponible === undefined ? 'Digital / Ilimitado' : `Stock: ${s.stock_disponible}`}</div>
+        </td>
+        <td><span class="badge ${s.activo ? 'badge-success' : 'badge-neutral'}">${s.activo ? 'Activo' : 'Inactivo'}</span></td>
+        <td>
+          <div class="actions-cell">
+            <button class="btn btn-secondary btn-sm" data-action="edit-servicio" data-id="${s.item_id}">Editar</button>
+            <button class="btn btn-danger btn-sm" data-action="delete-servicio" data-id="${s.item_id}">Eliminar</button>
+          </div>
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+function openServicioModal(existing = null) {
+  const isEdit = Boolean(existing);
+  const s = existing || {
+    codigo_sku: '',
+    nombre: '',
+    tipo: 'Servicio',
+    categoria: 'Desarrollo Web',
+    modalidad_cobro: 'Pago único',
+    precio_venta: 0,
+    costo_interno: 0,
+    tiempo_entrega_dias: 7,
+    stock_disponible: '',
+    activo: 1,
+    descripcion: '',
+  };
+
+  const categorias = [
+    'Desarrollo Web',
+    'E-Commerce',
+    'Inteligencia Artificial',
+    'Bases de Datos',
+    'Marketing Digital',
+    'Infraestructura',
+    'Soporte',
+  ];
+
+  openModal(
+    isEdit ? `Editar: ${s.nombre}` : 'Nuevo Servicio o Producto',
+    `
+    <form id="form-servicio" class="form-grid">
+      <div class="form-field">
+        <label>SKU / Código</label>
+        <input class="input" name="codigo_sku" placeholder="Ej. SRV-WEB-02" value="${escapeHtml(s.codigo_sku || '')}" />
+      </div>
+      <div class="form-field">
+        <label>Tipo</label>
+        <select class="select" name="tipo">
+          ${['Servicio', 'Producto', 'Paquete'].map((t) => `<option value="${t}" ${s.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field full">
+        <label>Nombre del servicio o producto *</label>
+        <input class="input" name="nombre" required value="${escapeHtml(s.nombre)}" />
+      </div>
+      <div class="form-field">
+        <label>Categoría</label>
+        <select class="select" name="categoria">
+          ${categorias.map((c) => `<option value="${c}" ${s.categoria === c ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Modalidad de cobro</label>
+        <select class="select" name="modalidad_cobro">
+          ${['Pago único', 'Mensual', 'Anual', 'Por unidad'].map((m) => `<option value="${m}" ${s.modalidad_cobro === m ? 'selected' : ''}>${m}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Precio de venta (MXN) *</label>
+        <input class="input" type="number" step="0.01" min="0" name="precio_venta" required value="${Number(s.precio_venta || 0)}" />
+      </div>
+      <div class="form-field">
+        <label>Costo interno estimado (MXN)</label>
+        <input class="input" type="number" step="0.01" min="0" name="costo_interno" value="${Number(s.costo_interno || 0)}" />
+      </div>
+      <div class="form-field">
+        <label>Tiempo de entrega (días)</label>
+        <input class="input" type="number" min="0" name="tiempo_entrega_dias" value="${Number(s.tiempo_entrega_dias ?? 7)}" />
+      </div>
+      <div class="form-field">
+        <label>Stock (vacío = servicio digital ilimitado)</label>
+        <input class="input" type="number" min="0" name="stock_disponible" value="${s.stock_disponible ?? ''}" />
+      </div>
+      <div class="form-field">
+        <label>Estado</label>
+        <select class="select" name="activo">
+          <option value="1" ${s.activo ? 'selected' : ''}>Activo</option>
+          <option value="0" ${!s.activo ? 'selected' : ''}>Inactivo</option>
+        </select>
+      </div>
+      <div class="form-field full">
+        <label>Descripción / Alcance</label>
+        <textarea name="descripcion" rows="3">${escapeHtml(s.descripcion || '')}</textarea>
+      </div>
+      <div class="form-field full modal-footer">
+        <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">${isEdit ? 'Guardar cambios' : 'Crear registro'}</button>
+      </div>
+    </form>
+  `,
+    (body) => {
+      body.querySelector('#form-servicio').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const data = Object.fromEntries(new FormData(ev.target).entries());
+        try {
+          if (isEdit) {
+            await apiRequest(`/api/servicios/${s.item_id}`, { method: 'PUT', body: JSON.stringify(data) });
+            showToast('Servicio/producto actualizado');
+          } else {
+            await apiRequest('/api/servicios', { method: 'POST', body: JSON.stringify(data) });
+            showToast('Servicio/producto agregado');
+          }
+          closeModal();
+          await Promise.all([loadServicios(), loadDashboard()]);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+  );
+}
+
+/* ==================== EMPLEADOS ==================== */
+
+async function loadEmpleados() {
+  const search = document.getElementById('filter-empleados-search').value.trim();
+  const departamento = document.getElementById('filter-empleados-depto').value;
+  const estatus = document.getElementById('filter-empleados-estatus').value;
+
+  const qs = new URLSearchParams();
+  if (search) qs.set('search', search);
+  if (departamento) qs.set('departamento', departamento);
+  if (estatus) qs.set('estatus', estatus);
+
+  const res = await apiRequest(`/api/empleados?${qs.toString()}`);
+  state.empleados = res.data;
+  renderEmpleados(res.resumen);
+}
+
+function renderEmpleados(resumen = {}) {
+  document.getElementById('empleados-kpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Equipo Activo</div>
+      <div class="kpi-value">${resumen.empleados_activos ?? 0} <small style="font-size:0.9rem;color:var(--text-muted);">/ ${resumen.total_empleados ?? 0}</small></div>
+      <div class="kpi-sub">Colaboradores registrados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Nómina Mensual Activa</div>
+      <div class="kpi-value">${formatMoney(resumen.nomina_mensual_activa || 0)}</div>
+      <div class="kpi-sub">Sueldos base mensuales</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById('empleados-tbody');
+  if (state.empleados.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No se encontraron empleados.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = state.empleados
+    .map(
+      (e) => `
+      <tr>
+        <td>
+          <div class="cell-main">${escapeHtml(e.nombre_completo)}</div>
+          <div class="cell-sub">${escapeHtml(e.email || 'Sin correo')} ${e.telefono ? '· ' + escapeHtml(e.telefono) : ''}</div>
+          <div class="cell-sub">Ingreso: ${formatDate(e.fecha_ingreso)}</div>
+        </td>
+        <td>
+          <div class="cell-main">${escapeHtml(e.puesto)}</div>
+          <span class="badge badge-info">${escapeHtml(e.departamento)}</span>
+          <div class="cell-sub">${escapeHtml(e.habilidades || '')}</div>
+        </td>
+        <td>
+          <div class="cell-main">${formatMoney(e.salario_mensual)}/mes</div>
+          <div class="cell-sub">${escapeHtml(e.tipo_contrato)} · Comisión: ${Number(e.comision_porcentaje || 0)}%</div>
+        </td>
+        <td>
+          <div class="cell-sub">${e.clientes_asignados || 0} clientes</div>
+          <div class="cell-sub">${e.campanas_asignadas || 0} campañas mkt</div>
+        </td>
+        <td><span class="badge ${badgeClassForStatus(e.estatus)}">${escapeHtml(e.estatus)}</span></td>
+        <td>
+          <div class="actions-cell">
+            <button class="btn btn-secondary btn-sm" data-action="edit-empleado" data-id="${e.empleado_id}">Editar</button>
+            <button class="btn btn-danger btn-sm" data-action="delete-empleado" data-id="${e.empleado_id}">Eliminar</button>
+          </div>
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+function openEmpleadoModal(existing = null) {
+  const isEdit = Boolean(existing);
+  const today = new Date().toISOString().slice(0, 10);
+  const e = existing || {
+    nombre_completo: '',
+    puesto: '',
+    departamento: 'Desarrollo/Web',
+    email: '',
+    telefono: '',
+    tipo_contrato: 'Tiempo completo',
+    salario_mensual: 0,
+    comision_porcentaje: 0,
+    fecha_ingreso: today,
+    estatus: 'Activo',
+    habilidades: '',
+    notas: '',
+  };
+
+  const deptos = ['Desarrollo/Web', 'IA & Datos', 'Marketing', 'Diseño', 'Ventas/Soporte', 'Administración'];
+  const contratos = ['Tiempo completo', 'Medio tiempo', 'Por proyecto / Freelance'];
+
+  openModal(
+    isEdit ? `Editar Empleado: ${e.nombre_completo}` : 'Nuevo Empleado',
+    `
+    <form id="form-empleado" class="form-grid">
+      <div class="form-field">
+        <label>Nombre completo *</label>
+        <input class="input" name="nombre_completo" required value="${escapeHtml(e.nombre_completo)}" />
+      </div>
+      <div class="form-field">
+        <label>Puesto *</label>
+        <input class="input" name="puesto" required value="${escapeHtml(e.puesto)}" />
+      </div>
+      <div class="form-field">
+        <label>Departamento</label>
+        <select class="select" name="departamento">
+          ${deptos.map((d) => `<option value="${d}" ${e.departamento === d ? 'selected' : ''}>${d}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Tipo de contrato</label>
+        <select class="select" name="tipo_contrato">
+          ${contratos.map((c) => `<option value="${c}" ${e.tipo_contrato === c ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Email</label>
+        <input class="input" type="email" name="email" value="${escapeHtml(e.email || '')}" />
+      </div>
+      <div class="form-field">
+        <label>Teléfono</label>
+        <input class="input" name="telefono" value="${escapeHtml(e.telefono || '')}" />
+      </div>
+      <div class="form-field">
+        <label>Salario mensual (MXN)</label>
+        <input class="input" type="number" step="0.01" min="0" name="salario_mensual" value="${Number(e.salario_mensual || 0)}" />
+      </div>
+      <div class="form-field">
+        <label>Comisión (%)</label>
+        <input class="input" type="number" step="0.1" min="0" name="comision_porcentaje" value="${Number(e.comision_porcentaje || 0)}" />
+      </div>
+      <div class="form-field">
+        <label>Fecha de ingreso</label>
+        <input class="input" type="date" name="fecha_ingreso" value="${escapeHtml(String(e.fecha_ingreso || today).slice(0, 10))}" />
+      </div>
+      <div class="form-field">
+        <label>Estatus</label>
+        <select class="select" name="estatus">
+          ${['Activo', 'Vacaciones/Permiso', 'Inactivo'].map((s) => `<option value="${s}" ${e.estatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field full">
+        <label>Habilidades / Stack</label>
+        <input class="input" name="habilidades" placeholder="Ej. Node.js, Meta Ads, Figma..." value="${escapeHtml(e.habilidades || '')}" />
+      </div>
+      <div class="form-field full">
+        <label>Notas</label>
+        <textarea name="notas" rows="2">${escapeHtml(e.notas || '')}</textarea>
+      </div>
+      <div class="form-field full modal-footer">
+        <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">${isEdit ? 'Guardar cambios' : 'Registrar empleado'}</button>
+      </div>
+    </form>
+  `,
+    (body) => {
+      body.querySelector('#form-empleado').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const data = Object.fromEntries(new FormData(ev.target).entries());
+        try {
+          if (isEdit) {
+            await apiRequest(`/api/empleados/${e.empleado_id}`, { method: 'PUT', body: JSON.stringify(data) });
+            showToast('Empleado actualizado');
+          } else {
+            await apiRequest('/api/empleados', { method: 'POST', body: JSON.stringify(data) });
+            showToast('Empleado registrado');
+          }
+          closeModal();
+          await Promise.all([loadEmpleados(), loadFinanzas(), loadDashboard()]);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+  );
+}
+
+/* ==================== FINANZAS ==================== */
+
+async function loadFinanzas() {
+  const search = document.getElementById('filter-finanzas-search').value.trim();
+  const tipo = document.getElementById('filter-finanzas-tipo').value;
+  const estatus = document.getElementById('filter-finanzas-estatus').value;
+
+  const qs = new URLSearchParams();
+  if (search) qs.set('search', search);
+  if (tipo) qs.set('tipo', tipo);
+  if (estatus) qs.set('estatus', estatus);
+
+  const res = await apiRequest(`/api/finanzas?${qs.toString()}`);
+  state.finanzas = res.data;
+  state.finanzasResumen = res.resumen;
+  renderFinanzas();
+}
+
+function renderFinanzas() {
+  const r = state.finanzasResumen || {};
+  document.getElementById('finanzas-kpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Ingresos Totales</div>
+      <div class="kpi-value" style="color:var(--success);">${formatMoney(r.ingresos_totales)}</div>
+      <div class="kpi-sub">Ventas: ${formatMoney(r.ingresos_ventas)} · Extra: ${formatMoney(r.otros_ingresos)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Egresos Totales</div>
+      <div class="kpi-value" style="color:#fca5a5;">${formatMoney(r.egresos_totales)}</div>
+      <div class="kpi-sub">Proveedores: ${formatMoney(r.egresos_proveedores)} · Operación: ${formatMoney(r.otros_egresos)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Flujo Neto / Utilidad</div>
+      <div class="kpi-value">${formatMoney(r.flujo_neto)}</div>
+      <div class="kpi-sub">Nómina mensual ref.: ${formatMoney(r.nomina_mensual_referencia)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Cuentas por Cobrar</div>
+      <div class="kpi-value" style="color:#fcd34d;">${formatMoney(r.cuentas_por_cobrar)}</div>
+      <div class="kpi-sub">Egresos pendientes: ${formatMoney(r.egresos_pendientes)}</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById('finanzas-tbody');
+  if (state.finanzas.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No hay movimientos financieros con estos filtros.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = state.finanzas
+    .map(
+      (m) => `
+      <tr>
+        <td>
+          <div class="cell-main">${escapeHtml(m.concepto)}</div>
+          <div class="cell-sub">${formatDate(m.fecha_movimiento)} ${m.referencia ? '· Ref: ' + escapeHtml(m.referencia) : ''}</div>
+        </td>
+        <td>
+          <span class="badge ${badgeClassForStatus(m.tipo)}">${escapeHtml(m.tipo)}</span>
+          <div class="cell-sub">${escapeHtml(m.categoria)} · ${escapeHtml(m.metodo_pago)}</div>
+        </td>
+        <td>
+          <div class="cell-sub">${escapeHtml(m.cliente_nombre || m.proveedor_nombre || m.empleado_nombre || 'General Agencia')}</div>
+        </td>
+        <td><strong style="color:${m.tipo === 'Ingreso' ? 'var(--success)' : '#fca5a5'};">${m.tipo === 'Ingreso' ? '+' : '-'}${formatMoney(m.monto)}</strong></td>
+        <td><span class="badge ${badgeClassForStatus(m.estatus)}">${escapeHtml(m.estatus)}</span></td>
+        <td>
+          <div class="actions-cell">
+            <button class="btn btn-secondary btn-sm" data-action="edit-movimiento" data-id="${m.movimiento_id}">Editar</button>
+            <button class="btn btn-danger btn-sm" data-action="delete-movimiento" data-id="${m.movimiento_id}">✕</button>
+          </div>
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+function openMovimientoModal(existing = null) {
+  const isEdit = Boolean(existing);
+  const today = new Date().toISOString().slice(0, 10);
+  const m = existing || {
+    tipo: 'Egreso',
+    categoria: 'Operación/Oficina',
+    concepto: '',
+    monto: 0,
+    fecha_movimiento: today,
+    metodo_pago: 'Transferencia',
+    estatus: 'Confirmado',
+    cliente_id: '',
+    proveedor_id: '',
+    empleado_id: '',
+    referencia: '',
+    notas: '',
+  };
+
+  openModal(
+    isEdit ? `Editar Movimiento #${m.movimiento_id}` : 'Registrar Movimiento Financiero',
+    `
+    <form id="form-movimiento" class="form-grid">
+      <div class="form-field">
+        <label>Tipo *</label>
+        <select class="select" name="tipo">
+          <option value="Ingreso" ${m.tipo === 'Ingreso' ? 'selected' : ''}>Ingreso</option>
+          <option value="Egreso" ${m.tipo === 'Egreso' ? 'selected' : ''}>Egreso</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Categoría *</label>
+        <input class="input" name="categoria" required placeholder="Ej. Nómina, Capital, Asesoría, Impuestos..." value="${escapeHtml(m.categoria)}" />
+      </div>
+      <div class="form-field full">
+        <label>Concepto *</label>
+        <input class="input" name="concepto" required value="${escapeHtml(m.concepto)}" />
+      </div>
+      <div class="form-field">
+        <label>Monto (MXN) *</label>
+        <input class="input" type="number" step="0.01" min="0" name="monto" required value="${Number(m.monto || 0)}" />
+      </div>
+      <div class="form-field">
+        <label>Fecha</label>
+        <input class="input" type="date" name="fecha_movimiento" value="${escapeHtml(String(m.fecha_movimiento || today).slice(0, 10))}" />
+      </div>
+      <div class="form-field">
+        <label>Método de pago</label>
+        <select class="select" name="metodo_pago">
+          ${['Transferencia', 'Efectivo', 'Tarjeta', 'Mercado Pago/Stripe']
+            .map((mp) => `<option value="${mp}" ${m.metodo_pago === mp ? 'selected' : ''}>${mp}</option>`)
+            .join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Estatus</label>
+        <select class="select" name="estatus">
+          ${['Confirmado', 'Pendiente', 'Cancelado']
+            .map((st) => `<option value="${st}" ${m.estatus === st ? 'selected' : ''}>${st}</option>`)
+            .join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Cliente (opcional)</label>
+        <select class="select" name="cliente_id">
+          <option value="">Ninguno</option>
+          ${state.clientes.map((c) => `<option value="${c.cliente_id}" ${Number(m.cliente_id) === c.cliente_id ? 'selected' : ''}>${escapeHtml(c.nombre_negocio)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Empleado (opcional)</label>
+        <select class="select" name="empleado_id">
+          <option value="">Ninguno</option>
+          ${state.empleados.map((e) => `<option value="${e.empleado_id}" ${Number(m.empleado_id) === e.empleado_id ? 'selected' : ''}>${escapeHtml(e.nombre_completo)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field full">
+        <label>Referencia / Folio</label>
+        <input class="input" name="referencia" value="${escapeHtml(m.referencia || '')}" />
+      </div>
+      <div class="form-field full">
+        <label>Notas</label>
+        <textarea name="notas" rows="2">${escapeHtml(m.notas || '')}</textarea>
+      </div>
+      <div class="form-field full modal-footer">
+        <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">${isEdit ? 'Guardar movimiento' : 'Registrar movimiento'}</button>
+      </div>
+    </form>
+  `,
+    (body) => {
+      body.querySelector('#form-movimiento').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const data = Object.fromEntries(new FormData(ev.target).entries());
+        try {
+          if (isEdit) {
+            await apiRequest(`/api/finanzas/${m.movimiento_id}`, { method: 'PUT', body: JSON.stringify(data) });
+            showToast('Movimiento actualizado');
+          } else {
+            await apiRequest('/api/finanzas', { method: 'POST', body: JSON.stringify(data) });
+            showToast('Movimiento registrado');
+          }
+          closeModal();
+          await Promise.all([loadFinanzas(), loadDashboard()]);
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+  );
+}
+
+/* ==================== MARKETING ==================== */
+
+async function loadMarketing() {
+  const search = document.getElementById('filter-marketing-search').value.trim();
+  const canal = document.getElementById('filter-marketing-canal').value;
+  const estatus = document.getElementById('filter-marketing-estatus').value;
+
+  const qs = new URLSearchParams();
+  if (search) qs.set('search', search);
+  if (canal) qs.set('canal', canal);
+  if (estatus) qs.set('estatus', estatus);
+
+  const res = await apiRequest(`/api/marketing?${qs.toString()}`);
+  state.marketing = res.data;
+  state.marketingResumen = res.resumen;
+  renderMarketing();
+}
+
+function renderMarketing() {
+  const r = state.marketingResumen || {};
+  document.getElementById('marketing-kpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Campañas Activas</div>
+      <div class="kpi-value">${r.campanas_activas || 0}</div>
+      <div class="kpi-sub">Presupuesto total: ${formatMoney(r.presupuesto_total)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Inversión Ejecutada</div>
+      <div class="kpi-value">${formatMoney(r.gasto_total)}</div>
+      <div class="kpi-sub">CPL promedio: ${formatMoney(r.cpl_promedio)} / lead</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Leads y Conversiones</div>
+      <div class="kpi-value">${r.leads_total || 0} <small style="font-size:0.9rem;color:var(--text-muted);">leads</small></div>
+      <div class="kpi-sub">${r.conversiones_total || 0} conversiones registradas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Ingresos Atribuidos</div>
+      <div class="kpi-value" style="color:var(--success);">${formatMoney(r.ingresos_atribuidos)}</div>
+      <div class="kpi-sub">ROAS estimado: <strong>${r.roas_estimado || 0}x</strong></div>
+    </div>
+  `;
+
+  const tbody = document.getElementById('marketing-tbody');
+  if (state.marketing.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No hay campañas que coincidan con los filtros.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = state.marketing
+    .map(
+      (c) => `
+      <tr>
+        <td>
+          <div class="cell-main">${escapeHtml(c.nombre_campana)}</div>
+          <div class="cell-sub">${escapeHtml(c.cliente_nombre || 'Campaña propia NovaShop IA')} · ${formatDate(c.fecha_inicio)}</div>
+          <div class="cell-sub">${escapeHtml(c.objetivo || '')}</div>
+        </td>
+        <td>
+          <span class="badge badge-info">${escapeHtml(c.canal)}</span>
+          <div class="cell-sub">Resp: ${escapeHtml(c.responsable_nombre || 'Por asignar')}</div>
+        </td>
+        <td>
+          <div class="cell-main">${formatMoney(c.gasto_ejecutado)}</div>
+          <div class="cell-sub">de ${formatMoney(c.presupuesto_asignado)}</div>
+        </td>
+        <td>
+          <div class="cell-main">${c.leads_generados} leads</div>
+          <div class="cell-sub">${c.conversiones} conversiones</div>
+        </td>
+        <td><strong>${formatMoney(c.ingresos_atribuidos)}</strong></td>
+        <td><span class="badge ${badgeClassForStatus(c.estatus)}">${escapeHtml(c.estatus)}</span></td>
+        <td>
+          <div class="actions-cell">
+            <button class="btn btn-secondary btn-sm" data-action="edit-campana" data-id="${c.campana_id}">Editar</button>
+            <button class="btn btn-danger btn-sm" data-action="delete-campana" data-id="${c.campana_id}">Eliminar</button>
+          </div>
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+function openCampanaModal(existing = null) {
+  const isEdit = Boolean(existing);
+  const today = new Date().toISOString().slice(0, 10);
+  const c = existing || {
+    nombre_campana: '',
+    cliente_id: '',
+    proveedor_id: '',
+    responsable_id: '',
+    canal: 'Meta Ads (FB/IG)',
+    objetivo: '',
+    presupuesto_asignado: 0,
+    gasto_ejecutado: 0,
+    leads_generados: 0,
+    conversiones: 0,
+    ingresos_atribuidos: 0,
+    fecha_inicio: today,
+    fecha_fin: '',
+    estatus: 'Activa',
+    notas: '',
+  };
+
+  const canales = ['Meta Ads (FB/IG)', 'Google Ads', 'TikTok Ads', 'Email / WhatsApp', 'SEO / Contenido', 'Otro'];
+
+  openModal(
+    isEdit ? `Editar Campaña: ${c.nombre_campana}` : 'Nueva Campaña de Marketing',
+    `
+    <form id="form-campana" class="form-grid">
+      <div class="form-field full">
+        <label>Nombre de la campaña *</label>
+        <input class="input" name="nombre_campana" required value="${escapeHtml(c.nombre_campana)}" />
+      </div>
+      <div class="form-field">
+        <label>Cliente (vacío = campaña de agencia)</label>
+        <select class="select" name="cliente_id">
+          <option value="">NovaShop IA (Agencia)</option>
+          ${state.clientes.map((cl) => `<option value="${cl.cliente_id}" ${Number(c.cliente_id) === cl.cliente_id ? 'selected' : ''}>${escapeHtml(cl.nombre_negocio)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Canal</label>
+        <select class="select" name="canal">
+          ${canales.map((ch) => `<option value="${ch}" ${c.canal === ch ? 'selected' : ''}>${ch}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Responsable</label>
+        <select class="select" name="responsable_id">
+          <option value="">Por asignar</option>
+          ${state.empleados.map((e) => `<option value="${e.empleado_id}" ${Number(c.responsable_id) === e.empleado_id ? 'selected' : ''}>${escapeHtml(e.nombre_completo)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Proveedor de pauta</label>
+        <select class="select" name="proveedor_id">
+          <option value="">Ninguno / Directo</option>
+          ${state.proveedores.map((pr) => `<option value="${pr.proveedor_id}" ${Number(c.proveedor_id) === pr.proveedor_id ? 'selected' : ''}>${escapeHtml(pr.nombre_empresa)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field full">
+        <label>Objetivo</label>
+        <input class="input" name="objetivo" placeholder="Ej. Captación de leads locales, ventas tienda web..." value="${escapeHtml(c.objetivo || '')}" />
+      </div>
+      <div class="form-field">
+        <label>Presupuesto asignado (MXN)</label>
+        <input class="input" type="number" step="0.01" min="0" name="presupuesto_asignado" value="${Number(c.presupuesto_asignado || 0)}" />
+      </div>
+      <div class="form-field">
+        <label>Gasto ejecutado (MXN)</label>
+        <input class="input" type="number" step="0.01" min="0" name="gasto_ejecutado" value="${Number(c.gasto_ejecutado || 0)}" />
+      </div>
+      <div class="form-field">
+        <label>Leads generados</label>
+        <input class="input" type="number" min="0" name="leads_generados" value="${Number(c.leads_generados || 0)}" />
+      </div>
+      <div class="form-field">
+        <label>Conversiones</label>
+        <input class="input" type="number" min="0" name="conversiones" value="${Number(c.conversiones || 0)}" />
+      </div>
+      <div class="form-field">
+        <label>Ingresos atribuidos (MXN)</label>
+        <input class="input" type="number" step="0.01" min="0" name="ingresos_atribuidos" value="${Number(c.ingresos_atribuidos || 0)}" />
+      </div>
+      <div class="form-field">
+        <label>Estatus</label>
+        <select class="select" name="estatus">
+          ${['Planeada', 'Activa', 'Pausada', 'Finalizada'].map((st) => `<option value="${st}" ${c.estatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Fecha inicio</label>
+        <input class="input" type="date" name="fecha_inicio" value="${escapeHtml(String(c.fecha_inicio || today).slice(0, 10))}" />
+      </div>
+      <div class="form-field">
+        <label>Fecha fin</label>
+        <input class="input" type="date" name="fecha_fin" value="${escapeHtml(String(c.fecha_fin || '').slice(0, 10))}" />
+      </div>
+      <div class="form-field full">
+        <label>Notas</label>
+        <textarea name="notas" rows="2">${escapeHtml(c.notas || '')}</textarea>
+      </div>
+      <div class="form-field full modal-footer">
+        <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">${isEdit ? 'Guardar campaña' : 'Crear campaña'}</button>
+      </div>
+    </form>
+  `,
+    (body) => {
+      body.querySelector('#form-campana').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const data = Object.fromEntries(new FormData(ev.target).entries());
+        try {
+          if (isEdit) {
+            await apiRequest(`/api/marketing/${c.campana_id}`, { method: 'PUT', body: JSON.stringify(data) });
+            showToast('Campaña actualizada');
+          } else {
+            await apiRequest('/api/marketing', { method: 'POST', body: JSON.stringify(data) });
+            showToast('Campaña creada');
+          }
+          closeModal();
+          await Promise.all([loadMarketing(), loadDashboard()]);
         } catch (err) {
           showToast(err.message, 'error');
         }
@@ -1457,7 +2293,18 @@ function openCompraModal() {
 
 async function loadAllData() {
   await checkHealth();
-  await Promise.all([loadPlanes(), loadClientes(), loadProveedores(), loadVentas(), loadCompras(), loadDashboard()]);
+  await Promise.all([
+    loadPlanes(),
+    loadClientes(),
+    loadProveedores(),
+    loadVentas(),
+    loadCompras(),
+    loadServicios(),
+    loadEmpleados(),
+    loadFinanzas(),
+    loadMarketing(),
+    loadDashboard(),
+  ]);
 }
 
 function bindEvents() {
@@ -1486,6 +2333,11 @@ function bindEvents() {
   document.getElementById('btn-new-proveedor').addEventListener('click', () => openProveedorModal());
   document.getElementById('btn-new-plan').addEventListener('click', () => openPlanModal());
   document.getElementById('btn-new-compra').addEventListener('click', () => openCompraModal());
+  document.getElementById('btn-new-compra-prov').addEventListener('click', () => openCompraModal());
+  document.getElementById('btn-new-servicio').addEventListener('click', () => openServicioModal());
+  document.getElementById('btn-new-empleado').addEventListener('click', () => openEmpleadoModal());
+  document.getElementById('btn-new-movimiento').addEventListener('click', () => openMovimientoModal());
+  document.getElementById('btn-new-campana').addEventListener('click', () => openCampanaModal());
   document.getElementById('btn-back-clientes').addEventListener('click', () => switchView('clientes'));
 
   document.getElementById('modal-close').addEventListener('click', closeModal);
@@ -1493,30 +2345,20 @@ function bindEvents() {
     if (ev.target.id === 'modal-backdrop') closeModal();
   });
 
-  // Filtros en tiempo real
-  const filterClientesIds = ['filter-clientes-search', 'filter-clientes-estatus', 'filter-clientes-proyecto'];
-  filterClientesIds.forEach((id) => {
-    document.getElementById(id).addEventListener('input', () => loadClientes().catch((e) => showToast(e.message, 'error')));
-  });
+  const bindFilterGroup = (ids, loader) => {
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => loader().catch((e) => showToast(e.message, 'error')));
+    });
+  };
 
-  const filterVentasIds = [
-    'filter-ventas-search',
-    'filter-ventas-estado',
-    'filter-ventas-cliente',
-    'filter-ventas-tipo',
-  ];
-  filterVentasIds.forEach((id) => {
-    document.getElementById(id).addEventListener('input', () => loadVentas().catch((e) => showToast(e.message, 'error')));
-  });
-
-  const filterProveedoresIds = [
-    'filter-proveedores-search',
-    'filter-proveedores-categoria',
-    'filter-proveedores-estatus',
-  ];
-  filterProveedoresIds.forEach((id) => {
-    document.getElementById(id).addEventListener('input', () => loadProveedores().catch((e) => showToast(e.message, 'error')));
-  });
+  bindFilterGroup(['filter-clientes-search', 'filter-clientes-estatus', 'filter-clientes-proyecto'], loadClientes);
+  bindFilterGroup(['filter-ventas-search', 'filter-ventas-estado', 'filter-ventas-cliente', 'filter-ventas-tipo'], loadVentas);
+  bindFilterGroup(['filter-proveedores-search', 'filter-proveedores-categoria', 'filter-proveedores-estatus'], loadProveedores);
+  bindFilterGroup(['filter-servicios-search', 'filter-servicios-tipo', 'filter-servicios-activo'], loadServicios);
+  bindFilterGroup(['filter-empleados-search', 'filter-empleados-depto', 'filter-empleados-estatus'], loadEmpleados);
+  bindFilterGroup(['filter-finanzas-search', 'filter-finanzas-tipo', 'filter-finanzas-estatus'], loadFinanzas);
+  bindFilterGroup(['filter-marketing-search', 'filter-marketing-canal', 'filter-marketing-estatus'], loadMarketing);
 
   // Delegación global de acciones en tablas, cards y modales
   document.addEventListener('click', async (ev) => {
@@ -1549,7 +2391,9 @@ function bindEvents() {
         if (!confirm('¿Eliminar esta venta y su desglose?')) return;
         await apiRequest(`/api/ventas/${id}`, { method: 'DELETE' });
         showToast('Venta eliminada');
-        await Promise.all([loadVentas(), loadClientes(), loadDashboard()]);
+        await Promise.all([loadVentas(), loadClientes(), loadFinanzas(), loadDashboard()]);
+      } else if (action === 'view-proveedor') {
+        await openProveedorHistorial(id);
       } else if (action === 'edit-proveedor') {
         const p = state.proveedores.find((item) => item.proveedor_id === id);
         if (p) openProveedorModal(p);
@@ -1565,7 +2409,39 @@ function bindEvents() {
         if (!confirm('¿Eliminar este gasto?')) return;
         await apiRequest(`/api/compras/${id}`, { method: 'DELETE' });
         showToast('Gasto eliminado');
-        await Promise.all([loadCompras(), loadProveedores(), loadDashboard()]);
+        await Promise.all([loadCompras(), loadProveedores(), loadFinanzas(), loadDashboard()]);
+      } else if (action === 'edit-servicio') {
+        const s = state.servicios.find((item) => item.item_id === id);
+        if (s) openServicioModal(s);
+      } else if (action === 'delete-servicio') {
+        if (!confirm('¿Eliminar este servicio o producto del catálogo?')) return;
+        await apiRequest(`/api/servicios/${id}`, { method: 'DELETE' });
+        showToast('Elemento eliminado');
+        await Promise.all([loadServicios(), loadDashboard()]);
+      } else if (action === 'edit-empleado') {
+        const e = state.empleados.find((item) => item.empleado_id === id);
+        if (e) openEmpleadoModal(e);
+      } else if (action === 'delete-empleado') {
+        if (!confirm('¿Eliminar este empleado?')) return;
+        await apiRequest(`/api/empleados/${id}`, { method: 'DELETE' });
+        showToast('Empleado eliminado');
+        await Promise.all([loadEmpleados(), loadFinanzas(), loadDashboard()]);
+      } else if (action === 'edit-movimiento') {
+        const m = state.finanzas.find((item) => item.movimiento_id === id);
+        if (m) openMovimientoModal(m);
+      } else if (action === 'delete-movimiento') {
+        if (!confirm('¿Eliminar este movimiento financiero?')) return;
+        await apiRequest(`/api/finanzas/${id}`, { method: 'DELETE' });
+        showToast('Movimiento eliminado');
+        await Promise.all([loadFinanzas(), loadDashboard()]);
+      } else if (action === 'edit-campana') {
+        const c = state.marketing.find((item) => item.campana_id === id);
+        if (c) openCampanaModal(c);
+      } else if (action === 'delete-campana') {
+        if (!confirm('¿Eliminar esta campaña de marketing?')) return;
+        await apiRequest(`/api/marketing/${id}`, { method: 'DELETE' });
+        showToast('Campaña eliminada');
+        await Promise.all([loadMarketing(), loadDashboard()]);
       }
     } catch (err) {
       showToast(err.message, 'error');

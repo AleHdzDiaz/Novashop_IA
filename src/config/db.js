@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const { ensureAdditionalModules } = require('./migrations');
 
 function buildConnectionConfig(options = {}) {
   const rawUrl = process.env.MYSQL_URL || process.env.DATABASE_URL;
@@ -120,13 +121,19 @@ async function initializeDatabase({ force = false } = {}) {
         [targetDb]
       );
       if (tables.length > 0) {
-        return { initialized: false, reason: 'already_exists', database: targetDb };
+        const migrated = await ensureAdditionalModules(connection);
+        return {
+          initialized: false,
+          reason: 'already_exists',
+          database: targetDb,
+          migrated,
+        };
       }
     }
 
     const sql = loadPortableSchemaSql();
     await connection.query(sql);
-    return { initialized: true, database: targetDb };
+    return { initialized: true, database: targetDb, migrated: [] };
   } finally {
     await connection.end();
   }

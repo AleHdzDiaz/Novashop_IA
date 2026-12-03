@@ -18,6 +18,10 @@ async function run() {
     'ventas',
     'detalle_ventas',
     'compras_proveedores',
+    'empleados',
+    'servicios_productos',
+    'movimientos_financieros',
+    'campanas_marketing',
   ]) {
     assert.ok(schema.includes(`CREATE TABLE ${table}`), `Falta la tabla ${table}`);
   }
@@ -59,6 +63,8 @@ async function run() {
   const html = await htmlRes.text();
   assert.ok(html.includes('NovaShop'), 'index.html debe servirse correctamente');
 
+  process.env.MYSQL_HOST = '127.0.0.1';
+  process.env.MYSQL_PORT = '1';
   const healthRes = await fetch(`http://127.0.0.1:${port}/api/health`);
   assert.ok([200, 503].includes(healthRes.status));
 

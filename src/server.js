@@ -13,6 +13,10 @@ const clientesRoutes = require('./routes/clientes');
 const ventasRoutes = require('./routes/ventas');
 const planesRoutes = require('./routes/planes');
 const comprasRoutes = require('./routes/compras');
+const empleadosRoutes = require('./routes/empleados');
+const serviciosRoutes = require('./routes/servicios');
+const finanzasRoutes = require('./routes/finanzas');
+const marketingRoutes = require('./routes/marketing');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -58,6 +62,10 @@ app.use('/api/clientes', clientesRoutes);
 app.use('/api/ventas', ventasRoutes);
 app.use('/api/planes', planesRoutes);
 app.use('/api/compras', comprasRoutes);
+app.use('/api/empleados', empleadosRoutes);
+app.use('/api/servicios', serviciosRoutes);
+app.use('/api/finanzas', finanzasRoutes);
+app.use('/api/marketing', marketingRoutes);
 
 const publicDir = path.join(__dirname, '..', 'public');
 app.use(express.static(publicDir));
@@ -77,7 +85,10 @@ async function startServer() {
       if (initResult.initialized) {
         console.log(`[NovaShop IA] Esquema y datos semilla cargados automáticamente en '${initResult.database}'.`);
       } else {
-        console.log(`[NovaShop IA] Base de datos '${initResult.database}' lista.`);
+        const extra = initResult.migrated?.length
+          ? ` (módulos añadidos: ${initResult.migrated.join(', ')})`
+          : '';
+        console.log(`[NovaShop IA] Base de datos '${initResult.database}' lista${extra}.`);
       }
     } catch (error) {
       console.warn('[NovaShop IA] Aviso al auto-inicializar BD:', error.message);
