@@ -3,500 +3,243 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NovaShop IA · Panel Cloud de Administración</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <title>NovaShop IA · Digitalización Comercial, Web &amp; Catálogos IA</title>
+  <link rel="icon" type="image/png" href="/assets/novashop-logo.png" />
+  <link rel="stylesheet" href="/store.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Sidebar / Navegación -->
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-logo" aria-hidden="true">N</div>
-        <div>
-          <h1>NovaShop <span>IA</span></h1>
-          <p>Cloud Agency OS</p>
-        </div>
-      </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="header-brand">
+        <img src="/assets/novashop-logo.png" alt="Logo NovaShop IA - Digitalización Comercial &amp; IA" class="header-logo" />
+      </a>
 
-      <nav class="nav-menu" aria-label="Secciones principales">
-        <button class="nav-item active" data-view="dashboard">
-          <span class="nav-icon">◈</span>
-          <span>Dashboard</span>
-        </button>
-        <button class="nav-item" data-view="clientes">
-          <span class="nav-icon">◎</span>
-          <span>Clientes</span>
-        </button>
-        <button class="nav-item" data-view="ventas">
-          <span class="nav-icon">◆</span>
-          <span>Ventas</span>
-        </button>
-        <button class="nav-item" data-view="servicios">
-          <span class="nav-icon">❖</span>
-          <span>Servicios / Productos</span>
-        </button>
-        <button class="nav-item" data-view="proveedores">
-          <span class="nav-icon">▣</span>
-          <span>Proveedores</span>
-        </button>
-        <button class="nav-item" data-view="empleados">
-          <span class="nav-icon">◉</span>
-          <span>Empleados</span>
-        </button>
-        <button class="nav-item" data-view="finanzas">
-          <span class="nav-icon">◇</span>
-          <span>Finanzas</span>
-        </button>
-        <button class="nav-item" data-view="marketing">
-          <span class="nav-icon">▲</span>
-          <span>Marketing</span>
-        </button>
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#costos-pymes">Costos PyMEs</a>
+        <a href="#paquetes">Paquetes</a>
+        <a href="#contacto">Contacto</a>
       </nav>
 
-      <div class="sidebar-footer">
-        <div class="cloud-status" id="cloud-status">
-          <span class="status-dot"></span>
-          <span id="cloud-status-text">Conectando a MySQL Cloud...</span>
-        </div>
-        <p class="cloud-hint">Acceso web 100% en la nube</p>
-      </div>
-    </aside>
+      <a href="#contacto" class="btn btn-primary">Cotizar Proyecto</a>
+    </div>
+  </header>
 
-    <!-- Contenido principal -->
-    <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú">☰</button>
-          <div>
-            <h2 id="view-title">Dashboard General</h2>
-            <p id="view-subtitle">Resumen operativo de NovaShop IA en tiempo real</p>
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="pill">Digitalización Comercial &amp; IA para PyMEs</span>
+          <h1>Impulsa tu negocio local con páginas web, catálogos con IA y presencia digital real</h1>
+          <p class="hero-lead">
+            En <strong>NovaShop IA</strong> transformamos comercios, clubes y pequeñas o medianas empresas con sitios web modernos,
+            catálogos inteligentes, cobros en línea y pólizas accesibles de mantenimiento y soporte.
+          </p>
+          <div class="hero-actions">
+            <a href="#catalogo" class="btn btn-primary btn-lg">Ver Catálogo de Productos y Servicios</a>
+            <a href="#costos-pymes" class="btn btn-outline btn-lg">Consultar Costos PyMEs</a>
+          </div>
+          <div class="hero-trust">
+            <div><strong>Implementación rápida</strong><span>Soluciones pensadas para PyMEs</span></div>
+            <div><strong>Precios transparentes</strong><span>Pago único y pólizas mensuales</span></div>
+            <div><strong>Soporte por WhatsApp</strong><span>Acompañamiento continuo</span></div>
           </div>
         </div>
-        <div class="topbar-actions">
-          <button class="btn btn-secondary" id="btn-refresh">↻ Actualizar</button>
-          <button class="btn btn-primary" id="btn-quick-sale">+ Nueva Venta</button>
-        </div>
-      </header>
 
-      <main class="content">
-        <!-- VISTA: DASHBOARD -->
-        <section class="view active" id="view-dashboard">
-          <div class="kpi-grid" id="dashboard-kpis"></div>
-
-          <div class="featured-card" id="dashboard-jaguares-card">
-            <!-- Renderizado dinámico de Club Jaguares Huejotzingo -->
-          </div>
-
-          <div class="dashboard-split">
-            <div class="panel">
-              <div class="panel-header">
-                <h3>Cobrado vs. Pendiente</h3>
-                <span class="badge badge-info" id="collection-rate-badge">0% cobrado</span>
-              </div>
-              <div class="collection-bar-wrap">
-                <div class="collection-bar">
-                  <div class="collection-bar-fill" id="collection-bar-fill" style="width: 0%"></div>
+        <div class="hero-visual">
+          <div class="brand-showcase">
+            <img src="/assets/novashop-logo.png" alt="NovaShop IA" class="showcase-logo" />
+            <div class="showcase-points">
+              <div class="showcase-item">
+                <span class="dot-teal"></span>
+                <div>
+                  <strong>Presencia Web + WhatsApp Business</strong>
+                  <small>Listo para recibir pedidos y pagos digitales</small>
                 </div>
-                <div class="collection-legend" id="collection-legend"></div>
               </div>
-
-              <h4 class="subpanel-title">Últimas Ventas Registradas</h4>
-              <div class="table-responsive">
-                <table class="data-table compact">
-                  <thead>
-                    <tr>
-                      <th>Cliente</th>
-                      <th>Concepto</th>
-                      <th>Total</th>
-                      <th>Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody id="dashboard-recent-sales"></tbody>
-                </table>
+              <div class="showcase-item">
+                <span class="dot-navy"></span>
+                <div>
+                  <strong>Catálogos optimizados con IA</strong>
+                  <small>Descripciones claras, SEO y actualización ágil</small>
+                </div>
               </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-header">
-                <h3>Próximos Vencimientos</h3>
-                <span class="badge badge-neutral">Suscripciones</span>
-              </div>
-              <div id="dashboard-renewals" class="renewals-list"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- VISTA: CLIENTES -->
-        <section class="view" id="view-clientes">
-          <div class="toolbar">
-            <div class="filters-row">
-              <input type="search" id="filter-clientes-search" class="input" placeholder="Buscar negocio, propietario, giro o ciudad..." />
-              <select id="filter-clientes-estatus" class="select">
-                <option value="">Todos los estatus</option>
-                <option value="Activo">Activo</option>
-                <option value="Prospecto">Prospecto</option>
-                <option value="Pausado">Pausado</option>
-                <option value="Finalizado">Finalizado</option>
-              </select>
-              <select id="filter-clientes-proyecto" class="select">
-                <option value="">Todo estado de proyecto</option>
-                <option value="En levantamiento">En levantamiento</option>
-                <option value="En desarrollo/IA">En desarrollo/IA</option>
-                <option value="Publicado">Publicado</option>
-                <option value="En mantenimiento">En mantenimiento</option>
-              </select>
-            </div>
-            <button class="btn btn-primary" id="btn-new-cliente">+ Nuevo Cliente</button>
-          </div>
-
-          <div class="panel">
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Negocio / Contacto</th>
-                    <th>Plan &amp; Modalidad</th>
-                    <th>Proyecto Digital</th>
-                    <th>Facturado / Saldo</th>
-                    <th>Estatus</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="clientes-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- VISTA: DETALLE COMPLETO DE CLIENTE -->
-        <section class="view" id="view-cliente-detalle">
-          <div class="toolbar">
-            <button class="btn btn-secondary" id="btn-back-clientes">← Volver a Clientes</button>
-            <div class="toolbar-actions" id="cliente-detalle-actions"></div>
-          </div>
-          <div id="cliente-detalle-content"></div>
-        </section>
-
-        <!-- VISTA: VENTAS -->
-        <section class="view" id="view-ventas">
-          <div class="featured-card compact-featured" id="ventas-jaguares-banner"></div>
-
-          <div class="toolbar">
-            <div class="filters-row">
-              <input type="search" id="filter-ventas-search" class="input" placeholder="Buscar concepto, alcance o cliente..." />
-              <select id="filter-ventas-estado" class="select">
-                <option value="">Todos los estados de pago</option>
-                <option value="Pagado">Pagado</option>
-                <option value="Parcial/Anticipo">Parcial/Anticipo</option>
-                <option value="Pendiente">Pendiente</option>
-                <option value="Cancelado">Cancelado</option>
-              </select>
-              <select id="filter-ventas-cliente" class="select">
-                <option value="">Todos los clientes</option>
-              </select>
-              <select id="filter-ventas-tipo" class="select">
-                <option value="">Todos los tipos</option>
-                <option value="Proyecto inicial">Proyecto inicial</option>
-                <option value="Mensualidad/Mantenimiento">Mensualidad/Mantenimiento</option>
-                <option value="Servicio adicional">Servicio adicional</option>
-              </select>
-            </div>
-            <button class="btn btn-primary" id="btn-new-venta">+ Registrar Venta</button>
-          </div>
-
-          <div class="panel">
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>ID / Fecha</th>
-                    <th>Cliente</th>
-                    <th>Concepto / Componentes</th>
-                    <th>Tipo &amp; Método</th>
-                    <th>Monto / Cobrado / Saldo</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="ventas-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- VISTA: PROVEEDORES -->
-        <section class="view" id="view-proveedores">
-          <div class="toolbar">
-            <div class="filters-row">
-              <input type="search" id="filter-proveedores-search" class="input" placeholder="Buscar empresa, contacto, email o notas..." />
-              <select id="filter-proveedores-categoria" class="select">
-                <option value="">Todas las categorías</option>
-                <option value="Hosting/Dominios">Hosting/Dominios</option>
-                <option value="Herramientas IA">Herramientas IA</option>
-                <option value="Publicidad/Marketing">Publicidad/Marketing</option>
-                <option value="Pasarelas de Pago">Pasarelas de Pago</option>
-                <option value="Diseño/Desarrollo">Diseño/Desarrollo</option>
-                <option value="Insumos">Insumos</option>
-              </select>
-              <select id="filter-proveedores-estatus" class="select">
-                <option value="">Todos los estatus</option>
-                <option value="Activo">Activo</option>
-                <option value="En evaluación">En evaluación</option>
-                <option value="Inactivo">Inactivo</option>
-              </select>
-            </div>
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <button class="btn btn-secondary" id="btn-new-compra-prov">+ Registrar Pago</button>
-              <button class="btn btn-primary" id="btn-new-proveedor">+ Nuevo Proveedor</button>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Empresa / Contacto</th>
-                    <th>Categoría</th>
-                    <th>Condiciones &amp; Ref.</th>
-                    <th>Gasto Acumulado</th>
-                    <th>Estatus</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="proveedores-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- VISTA: SERVICIOS Y PRODUCTOS + PLANES -->
-        <section class="view" id="view-servicios">
-          <div class="toolbar">
-            <div class="filters-row">
-              <input type="search" id="filter-servicios-search" class="input" placeholder="Buscar servicio, producto, SKU o categoría..." />
-              <select id="filter-servicios-tipo" class="select">
-                <option value="">Todos los tipos</option>
-                <option value="Servicio">Servicio</option>
-                <option value="Producto">Producto</option>
-                <option value="Paquete">Paquete</option>
-              </select>
-              <select id="filter-servicios-activo" class="select">
-                <option value="">Todos</option>
-                <option value="1">Activos</option>
-                <option value="0">Inactivos</option>
-              </select>
-            </div>
-            <button class="btn btn-primary" id="btn-new-servicio">+ Nuevo Servicio / Producto</button>
-          </div>
-
-          <div class="panel" style="margin-bottom:1.25rem;">
-            <div class="panel-header">
-              <h3>Catálogo de Servicios y Productos</h3>
-              <span class="badge badge-info">Precios, costos y margen</span>
-            </div>
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>SKU / Nombre</th>
-                    <th>Tipo &amp; Categoría</th>
-                    <th>Modalidad</th>
-                    <th>Precio / Costo / Margen</th>
-                    <th>Entrega / Stock</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="servicios-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h3>Planes de Suscripción y Paquetes</h3>
-              <button class="btn btn-primary btn-sm" id="btn-new-plan">+ Nuevo Plan</button>
-            </div>
-            <div id="planes-grid" class="cards-stack"></div>
-          </div>
-        </section>
-
-        <!-- VISTA: EMPLEADOS -->
-        <section class="view" id="view-empleados">
-          <div class="kpi-grid" id="empleados-kpis"></div>
-          <div class="toolbar">
-            <div class="filters-row">
-              <input type="search" id="filter-empleados-search" class="input" placeholder="Buscar nombre, puesto, habilidades o correo..." />
-              <select id="filter-empleados-depto" class="select">
-                <option value="">Todos los departamentos</option>
-                <option value="Desarrollo/Web">Desarrollo/Web</option>
-                <option value="IA & Datos">IA &amp; Datos</option>
-                <option value="Marketing">Marketing</option>
-                <option value="Diseño">Diseño</option>
-                <option value="Ventas/Soporte">Ventas/Soporte</option>
-                <option value="Administración">Administración</option>
-              </select>
-              <select id="filter-empleados-estatus" class="select">
-                <option value="">Todos los estatus</option>
-                <option value="Activo">Activo</option>
-                <option value="Vacaciones/Permiso">Vacaciones/Permiso</option>
-                <option value="Inactivo">Inactivo</option>
-              </select>
-            </div>
-            <button class="btn btn-primary" id="btn-new-empleado">+ Nuevo Empleado</button>
-          </div>
-
-          <div class="panel">
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Colaborador / Contacto</th>
-                    <th>Puesto &amp; Departamento</th>
-                    <th>Contrato &amp; Salario</th>
-                    <th>Asignación</th>
-                    <th>Estatus</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="empleados-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- VISTA: FINANZAS -->
-        <section class="view" id="view-finanzas">
-          <div class="kpi-grid" id="finanzas-kpis"></div>
-          <div class="toolbar">
-            <div class="filters-row">
-              <input type="search" id="filter-finanzas-search" class="input" placeholder="Buscar concepto, categoría o referencia..." />
-              <select id="filter-finanzas-tipo" class="select">
-                <option value="">Ingresos y Egresos</option>
-                <option value="Ingreso">Ingresos</option>
-                <option value="Egreso">Egresos</option>
-              </select>
-              <select id="filter-finanzas-estatus" class="select">
-                <option value="">Todos los estatus</option>
-                <option value="Confirmado">Confirmado</option>
-                <option value="Pendiente">Pendiente</option>
-                <option value="Cancelado">Cancelado</option>
-              </select>
-            </div>
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <button class="btn btn-secondary" id="btn-new-compra">+ Gasto a Proveedor</button>
-              <button class="btn btn-primary" id="btn-new-movimiento">+ Registrar Movimiento</button>
-            </div>
-          </div>
-
-          <div class="dashboard-split">
-            <div class="panel">
-              <div class="panel-header">
-                <h3>Movimientos Financieros (Ingresos / Egresos)</h3>
-              </div>
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Fecha / Concepto</th>
-                      <th>Tipo &amp; Categoría</th>
-                      <th>Vinculado a</th>
-                      <th>Monto</th>
-                      <th>Estado</th>
-                      <th>Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody id="finanzas-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-header">
-                <h3>Pagos a Proveedores</h3>
-                <span class="badge badge-neutral">compras_proveedores</span>
-              </div>
-              <div class="table-responsive">
-                <table class="data-table compact">
-                  <thead>
-                    <tr>
-                      <th>Fecha / Concepto</th>
-                      <th>Proveedor / Cliente</th>
-                      <th>Monto</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody id="compras-tbody"></tbody>
-                </table>
+              <div class="showcase-item">
+                <span class="dot-teal"></span>
+                <div>
+                  <strong>Pólizas desde $800 MXN/mes</strong>
+                  <small>Respaldos, SSL, soporte y actualizaciones</small>
+                </div>
               </div>
             </div>
           </div>
-        </section>
-
-        <!-- VISTA: MARKETING -->
-        <section class="view" id="view-marketing">
-          <div class="kpi-grid" id="marketing-kpis"></div>
-          <div class="toolbar">
-            <div class="filters-row">
-              <input type="search" id="filter-marketing-search" class="input" placeholder="Buscar campaña, objetivo o cliente..." />
-              <select id="filter-marketing-canal" class="select">
-                <option value="">Todos los canales</option>
-                <option value="Meta Ads (FB/IG)">Meta Ads (FB/IG)</option>
-                <option value="Google Ads">Google Ads</option>
-                <option value="TikTok Ads">TikTok Ads</option>
-                <option value="Email / WhatsApp">Email / WhatsApp</option>
-                <option value="SEO / Contenido">SEO / Contenido</option>
-                <option value="Otro">Otro</option>
-              </select>
-              <select id="filter-marketing-estatus" class="select">
-                <option value="">Todos los estatus</option>
-                <option value="Activa">Activa</option>
-                <option value="Planeada">Planeada</option>
-                <option value="Pausada">Pausada</option>
-                <option value="Finalizada">Finalizada</option>
-              </select>
-            </div>
-            <button class="btn btn-primary" id="btn-new-campana">+ Nueva Campaña</button>
-          </div>
-
-          <div class="panel">
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Campaña / Cliente</th>
-                    <th>Canal &amp; Responsable</th>
-                    <th>Presupuesto vs. Gasto</th>
-                    <th>Leads / Conversiones</th>
-                    <th>Ingresos Atribuidos</th>
-                    <th>Estatus</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="marketing-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- MODAL REUTILIZABLE -->
-  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-header">
-        <h3 id="modal-title">Modal</h3>
-        <button class="btn-icon" id="modal-close" aria-label="Cerrar">✕</button>
+        </div>
       </div>
-      <div class="modal-body" id="modal-body"></div>
+    </section>
+
+    <!-- CATÁLOGO DINÁMICO DE PRODUCTOS Y SERVICIOS -->
+    <section class="section" id="catalogo">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Soluciones Disponibles</span>
+            <h2>Catálogo de Productos y Servicios</h2>
+            <p>Explora nuestros servicios digitales y productos de implementación con precios de referencia en MXN.</p>
+          </div>
+          <div class="catalog-controls">
+            <input type="search" id="public-search" class="input" placeholder="Buscar servicio o producto..." />
+            <select id="public-filter-tipo" class="select">
+              <option value="">Todos</option>
+              <option value="Servicio">Servicios</option>
+              <option value="Producto">Productos</option>
+              <option value="Paquete">Paquetes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="catalog-grid" id="public-catalog-grid">
+          <div class="loading-box">Cargando catálogo de NovaShop IA...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TARIFARIO REAL PYMES -->
+    <section class="section section-alt" id="costos-pymes">
+      <div class="container">
+        <div class="section-head centered">
+          <span class="eyebrow">Guía Transparente de Inversión</span>
+          <h2>Costos Promedio Reales para Micro, Pequeñas y Medianas Empresas (PyMEs)</h2>
+          <p>
+            Divididos entre implementación inicial y mensualidades recurrentes (expresados en pesos mexicanos MXN y su equivalente aproximado en USD).
+          </p>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="pricing-table">
+              <thead>
+                <tr>
+                  <th>Servicio</th>
+                  <th>Formato de Cobro</th>
+                  <th>Rango Económico / Básico</th>
+                  <th>Rango Estándar / Profesional</th>
+                  <th>¿Qué suele incluir?</th>
+                </tr>
+              </thead>
+              <tbody id="tarifario-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESQUEMAS DE EMPAQUETADO RECOMENDADOS Y PLANES -->
+    <section class="section" id="paquetes">
+      <div class="container">
+        <div class="section-head centered">
+          <span class="eyebrow">Opciones Más Solicitadas</span>
+          <h2>Esquemas de Empaquetado Recomendados</h2>
+          <p>Combinaciones diseñadas para resolver tu presencia digital completa sin complicaciones técnicas.</p>
+        </div>
+
+        <div class="packages-grid" id="esquemas-grid"></div>
+
+        <div class="plans-subblock">
+          <h3>Planes y Pólizas Activas</h3>
+          <div class="mini-plans-grid" id="public-planes-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO Y SOLICITUD DE COTIZACIÓN -->
+    <section class="section section-alt" id="contacto">
+      <div class="container contact-grid">
+        <div class="contact-info-card">
+          <span class="eyebrow">Atención Directa</span>
+          <h2>Información de Contacto</h2>
+          <p>
+            ¿Quieres digitalizar tu negocio, lanzar tu tienda en línea o contratar una póliza de mantenimiento?
+            Escríbenos y te orientamos según el tamaño y presupuesto de tu empresa.
+          </p>
+
+          <div class="contact-list" id="public-contact-info"></div>
+        </div>
+
+        <div class="contact-form-card">
+          <h3>Solicita una Cotización Sin Compromiso</h3>
+          <p class="form-hint">Déjanos tus datos y el servicio de tu interés para responderte por WhatsApp o correo.</p>
+
+          <form id="public-quote-form" class="quote-form">
+            <div class="form-row">
+              <div class="field">
+                <label for="q-negocio">Nombre de tu negocio o proyecto *</label>
+                <input id="q-negocio" name="nombre_negocio" class="input" required placeholder="Ej. Boutique Luna / Ferretería Central" />
+              </div>
+              <div class="field">
+                <label for="q-nombre">Tu nombre completo *</label>
+                <input id="q-nombre" name="propietario_contacto" class="input" required placeholder="Ej. Sofía Martínez" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="q-tel">Teléfono / WhatsApp</label>
+                <input id="q-tel" name="telefono" class="input" placeholder="Ej. 222 123 4567" />
+              </div>
+              <div class="field">
+                <label for="q-email">Correo electrónico</label>
+                <input id="q-email" name="email" type="email" class="input" placeholder="tu@negocio.com" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="q-giro">Giro comercial</label>
+                <input id="q-giro" name="giro_comercial" class="input" placeholder="Ej. Comercio local, Restaurante, Club, Servicios" />
+              </div>
+              <div class="field">
+                <label for="q-servicio">Servicio o paquete de interés</label>
+                <select id="q-servicio" name="servicio_interes" class="select">
+                  <option value="Paquete de arranque (Venta + Digitalización)">Paquete de arranque ($7,000 - $12,000 MXN)</option>
+                  <option value="Plan recurrente unificado (Soporte + Mantenimiento + Catálogo)">Plan recurrente unificado ($1,500 - $2,500 MXN/mes)</option>
+                  <option value="Digitalización de negocios">Digitalización de negocios</option>
+                  <option value="Venta de páginas web">Venta de páginas web</option>
+                  <option value="Mantenimiento web">Mantenimiento web</option>
+                  <option value="Ayuda con administración">Ayuda con administración</option>
+                  <option value="Soporte y actualización">Soporte y actualización</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="q-notas">Cuéntanos brevemente qué necesitas</label>
+              <textarea id="q-notas" name="notas" rows="3" class="input" placeholder="Cantidad aproximada de productos, si ya tienes página web, o dudas sobre costos..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" id="btn-send-quote">Enviar Solicitud de Cotización</button>
+            <div id="quote-feedback" class="quote-feedback" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="/assets/novashop-logo.png" alt="NovaShop IA" class="footer-logo" />
+        <span>NovaShop IA · Digitalización Comercial &amp; Inteligencia Artificial</span>
+      </div>
+      <div class="footer-links">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#costos-pymes">Costos</a>
+        <a href="#paquetes">Paquetes</a>
+        <a href="#contacto">Contacto</a>
+      </div>
     </div>
-  </div>
+  </footer>
 
-  <!-- TOAST -->
-  <div class="toast-container" id="toast-container"></div>
-
-  <script src="/app.js"></script>
+  <script src="/store.js"></script>
 </body>
 </html>

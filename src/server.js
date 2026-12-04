@@ -17,6 +17,7 @@ const empleadosRoutes = require('./routes/empleados');
 const serviciosRoutes = require('./routes/servicios');
 const finanzasRoutes = require('./routes/finanzas');
 const marketingRoutes = require('./routes/marketing');
+const publicApiRoutes = require('./routes/publicApi');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -66,11 +67,16 @@ app.use('/api/empleados', empleadosRoutes);
 app.use('/api/servicios', serviciosRoutes);
 app.use('/api/finanzas', finanzasRoutes);
 app.use('/api/marketing', marketingRoutes);
+app.use('/api/public', publicApiRoutes);
 
 const publicDir = path.join(__dirname, '..', 'public');
 app.use(express.static(publicDir));
 
 app.use('/api', notFoundHandler);
+
+app.get(['/admin', '/admin/'], (_req, res) => {
+  res.sendFile(path.join(publicDir, 'admin.html'));
+});
 
 app.get('*', (_req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));

@@ -61,7 +61,16 @@ async function run() {
   const htmlRes = await fetch(`http://127.0.0.1:${port}/`);
   assert.strictEqual(htmlRes.status, 200);
   const html = await htmlRes.text();
-  assert.ok(html.includes('NovaShop'), 'index.html debe servirse correctamente');
+  assert.ok(html.includes('Catálogo de Productos y Servicios'), 'index.html debe mostrar la vista pública');
+  assert.ok(!html.includes('Administración de Empleados'), 'La vista pública no debe exponer secciones administrativas');
+
+  const adminRes = await fetch(`http://127.0.0.1:${port}/admin`);
+  assert.strictEqual(adminRes.status, 200);
+  const adminHtml = await adminRes.text();
+  assert.ok(adminHtml.includes('Panel Administrativo'), '/admin debe servir el panel administrativo');
+
+  const logoRes = await fetch(`http://127.0.0.1:${port}/assets/novashop-logo.png`);
+  assert.strictEqual(logoRes.status, 200);
 
   process.env.MYSQL_HOST = '127.0.0.1';
   process.env.MYSQL_PORT = '1';
